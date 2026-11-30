@@ -1,0 +1,13 @@
+{
+  "name": "salon-bridal-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Salon and bridal rental manager: sales, appointments, rentals and profit.",
+  "scripts": {
+    "start": "npx serve public",
+    "test": "node tests/run.js"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1"
+  }
+}
