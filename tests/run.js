@@ -102,6 +102,8 @@ function openApp(opts) {
         w.supabase = { createClient: () => makeClient(opts.state) };
       }
       if (opts.lang) w.localStorage.setItem('salon-lang', opts.lang);
+      if (opts.ua) Object.defineProperty(w.navigator, 'userAgent', { get: () => opts.ua });
+      if (opts.standalone) w.matchMedia = () => ({ matches: true });
     }
   });
   const w = dom.window, errs = [];
@@ -257,6 +259,32 @@ function openApp(opts) {
     a.A.lang(); await sleep(100);
     ok($('#navin').textContent.includes('Today') && !$('#navin').textContent.includes('ዛሬ'), 'switching back gives English again');
     ok(errs.length === 0, 'no script errors in Amharic mode');
+  }
+
+  /* ===== 4. install banner ===== */
+  console.log('Install banner');
+  {
+    const app = openApp(); await sleep(120);
+    ok(app.$('#install').innerHTML === '', 'no banner before the phone offers installing');
+    let prompted = false;
+    const ev = new app.w.Event('beforeinstallprompt', { cancelable: true });
+    ev.prompt = () => { prompted = true; }; ev.userChoice = Promise.resolve({ outcome: 'accepted' });
+    app.w.dispatchEvent(ev); await sleep(30);
+    ok(app.$('#install').textContent.includes('Install the Salon app'), 'Android/Chrome: install banner appears');
+    app.click(app.$('[data-act=install]')); await sleep(60);
+    ok(prompted && app.$('#install').innerHTML === '', 'tapping Install opens the phone install dialog, then hides the banner');
+    const app2 = openApp(); await sleep(120);
+    const ev2 = new app2.w.Event('beforeinstallprompt', { cancelable: true }); ev2.prompt = () => {}; ev2.userChoice = Promise.resolve({});
+    app2.w.dispatchEvent(ev2); await sleep(30);
+    app2.click(app2.$('[data-act=install-no]')); await sleep(30);
+    ok(app2.$('#install').innerHTML === '', 'banner can be dismissed');
+    const ios = openApp({ ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1' }); await sleep(120);
+    ok(ios.$('#install').textContent.includes('Add to Home Screen'), 'iPhone: shows the Share, Add to Home Screen steps');
+    const std = openApp({ ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)', standalone: true }); await sleep(120);
+    ok(std.$('#install').innerHTML === '', 'no banner once installed (opened from the home screen)');
+    const manifest = JSON.parse(fs.readFileSync(path.join(PUB, 'manifest.webmanifest'), 'utf8'));
+    ok(manifest.icons.some(i => i.sizes === '192x192' && i.type === 'image/png') && manifest.icons.some(i => i.sizes === '512x512' && i.purpose === 'maskable'), 'manifest has 192, 512 and maskable PNG icons');
+    ok(['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'].every(f => fs.existsSync(path.join(PUB, f))), 'icon files exist');
   }
 
   console.log('\n' + passes + ' passed, ' + fails + ' failed');

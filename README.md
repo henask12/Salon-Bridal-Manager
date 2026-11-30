@@ -25,6 +25,8 @@ You need a free [Supabase](https://supabase.com) account and a free static host 
 6. **Test it.** Run `npx serve public` again. You should now see a sign-in screen.
 7. **Publish it.** Deploy the `public` folder (Vercel: import the folder, set the output directory to `public`, no build command). Open the web address on each phone and use "Add to Home screen" so it works like an app.
 
+**Installing on a phone:** when someone opens the link, a purple banner offers **Install**. On Android (Chrome) one tap installs it. On iPhone it shows the steps (Share, then Add to Home Screen), and this only works in **Safari**. If the link is opened inside WhatsApp, Telegram or Facebook, the phone cannot install it: tell people to open it in Chrome or Safari first (the "⋮ / Open in browser" menu).
+
 When you change any file later, also change `VERSION` in `public/sw.js` (for example `salon-v2`) so phones pick up the new files.
 
 ## Who can do what

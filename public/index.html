@@ -6,6 +6,10 @@
 <title>Salon & Bridal Manager</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6d2e5e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Salon">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
@@ -122,10 +126,18 @@ table.pl tr.s td{color:var(--mut);font-size:13px;padding-left:12px}
 .hdr button{border:1px solid var(--line);background:var(--card);color:var(--plum);border-radius:10px;padding:6px 10px;font-weight:700;font-size:13px;min-height:36px}
 .hdr button[hidden]{display:none}
 .staff .own{display:none!important}
+.inst{max-width:560px;margin:10px auto 0;padding:0 14px}
+.inst .box{background:#4f1f43;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:var(--sh)}
+.inst .t{flex:1;font-size:14px;line-height:1.35}
+.inst b{display:block;font-size:15px}
+.inst button{border:0;border-radius:10px;padding:10px 16px;font-weight:700;min-height:44px;font-size:15px}
+.inst .go{background:#fff;color:#4f1f43}
+.inst .no{background:transparent;color:#e9c9df;padding:10px 8px}
 </style>
 </head>
 <body>
 <div id="banner"></div>
+<div id="install"></div>
 <div id="wrap">
   <header class="top"><div><h1 id="shop">Salon & Bridal</h1><small id="dt"></small></div><div class="hdr"><button id="langbtn" data-act="lang" aria-label="Language">አማ</button><button id="outbtn" data-act="signout" hidden>Sign out</button></div></header>
   <main id="view"></main>
@@ -844,6 +856,21 @@ const A={
   sample:()=>loadSample(),
   unsample:()=>ask('Remove all the example services, supplies, products and dresses?','Remove',async()=>{await clearSample();closeSheet()})
 };
+const INST={evt:null};
+const standalone=()=>{try{return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch(e){return false}};
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const instDismissed=()=>{try{return Date.now()-(+localStorage.getItem('salon-install-dismissed')||0)<7*864e5}catch(e){return false}};
+function drawInstall(){
+  const el=$('#install');if(!el)return;
+  if(standalone()||instDismissed()){el.innerHTML='';return}
+  if(INST.evt){el.innerHTML='<div class="inst"><div class="box"><div class="t"><b>Install the Salon app</b>Add it to your home screen to open it like any other app.</div><button class="go" data-act="install">Install</button><button class="no" data-act="install-no" aria-label="Not now">✕</button></div></div>';return}
+  if(isIOS()){el.innerHTML='<div class="inst"><div class="box"><div class="t"><b>Install the Salon app</b>Tap the Share button, then “Add to Home Screen”.</div><button class="no" data-act="install-no" aria-label="Not now">✕</button></div></div>';return}
+  el.innerHTML='';
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST.evt=e;drawInstall()});
+window.addEventListener('appinstalled',()=>{INST.evt=null;drawInstall();toast('App installed')});
+A.install=async()=>{const e=INST.evt;if(!e)return;try{e.prompt();await e.userChoice}catch(x){}INST.evt=null;drawInstall()};
+A['install-no']=()=>{try{localStorage.setItem('salon-install-dismissed',String(Date.now()))}catch(e){}drawInstall()};
 A.lang=()=>{I18N.set(I18N.lang==='am'?'en':'am');closeSheet();draw()};
 A.signout=async()=>{try{await CLOUD.signOut()}catch(e){}location.reload()};
 A.login=async()=>{
@@ -890,6 +917,7 @@ async function startCloud(){
 async function boot(){
   if(window.I18N)I18N.start();
   draw();
+  drawInstall();
   const cfg=window.APP_CONFIG||{};
   if(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase&&window.SalonCloud){
     CLOUD=window.SalonCloud.create({url:cfg.supabaseUrl,anonKey:cfg.supabaseAnonKey});

@@ -1,7 +1,7 @@
 /* Lets the app open without internet (the screens load; data shows from the last visit).
    Change VERSION whenever you update the files to make phones fetch the new ones. */
-const VERSION = 'salon-v1';
-const SHELL = ['./', 'index.html', 'config.js', 'i18n.js', 'supabase-adapter.js', 'vendor/supabase.js', 'manifest.webmanifest', 'icon.svg'];
+const VERSION = 'salon-v2';
+const SHELL = ['./', 'index.html', 'config.js', 'i18n.js', 'supabase-adapter.js', 'vendor/supabase.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

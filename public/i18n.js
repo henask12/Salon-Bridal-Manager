@@ -6,6 +6,10 @@
 (function () {
   'use strict';
   var AM = {
+    /* install banner */
+    'Install the Salon app': 'የሳሎን መተግበሪያውን ጫን', 'Install': 'ጫን', 'App installed': 'መተግበሪያው ተጭኗል',
+    'Add it to your home screen to open it like any other app.': 'እንደ ማንኛውም መተግበሪያ ለመክፈት ወደ መነሻ ገጽ ያክሉት።',
+    'Tap the Share button, then “Add to Home Screen”.': 'የማጋራት (Share) ቁልፉን ይንኩ፣ ከዚያ “Add to Home Screen” ን ይምረጡ።',
     /* navigation and general */
     'Today': 'ዛሬ', 'Sell': 'ሽያጭ', 'Calendar': 'ቀን መቁጠሪያ', 'Bridal': 'ሙሽሪት', 'Reports': 'ሪፖርቶች', 'Setup': 'ማዋቀር',
     'Sign out': 'ውጣ', 'Sign in': 'ግባ', 'Email': 'ኢሜይል', 'Password': 'የይለፍ ቃል',
