@@ -1,8 +1,8 @@
-// Paste your Supabase project values here (Supabase dashboard -> Project Settings -> API).
+// Supabase project values (Supabase dashboard -> Project Settings -> API Keys).
 // Leave both empty to run in "local mode": data is saved only in this browser.
-// The anon key is meant to be public. Your data is protected by the login and the
-// database rules in supabase/schema.sql.
+// The publishable key is meant to be public. Your data is protected by the login and the
+// database rules in supabase/schema.sql. Never put a secret / service_role key here.
 window.APP_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseUrl: 'https://xzpnygrcndwtjgxzxveb.supabase.co',
+  supabaseAnonKey: 'sb_publishable_LLlrHNNWYDd6SN1VgZ7ang_micg1zKj'
 };
